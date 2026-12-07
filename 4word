@@ -1,0 +1,73 @@
+mkdir saja-quiz
+cd saja-quiz
+
+cat > quiz.html <<'EOF'
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사자성어 퀴즈</title>
+<style>
+body{font-family:Arial,"Malgun Gothic",sans-serif;background:#f0f1ff;margin:0;padding:25px;color:#292947}
+main{max-width:650px;margin:30px auto;background:white;padding:30px;border-radius:24px;box-shadow:0 10px 35px #0001}
+h1{text-align:center;color:#6157d8}
+#question{font-size:22px;line-height:1.6;margin:25px 0}
+button{display:block;width:100%;padding:15px;margin:12px 0;border:1px solid #ddd;border-radius:12px;background:white;font-size:17px;text-align:left;cursor:pointer}
+button:hover{background:#f1efff;border-color:#6157d8}
+.correct{background:#e4f8ec!important;border-color:#168653!important}
+.wrong{background:#ffeded!important;border-color:#c43d52!important}
+#feedback{padding:15px;background:#f5f5fa;border-radius:12px;line-height:1.7}
+#next{background:#6157d8;color:white;text-align:center;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<h1>📚 사자성어 퀴즈</h1>
+<p id="progress">문제 1 / 10</p>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<div id="feedback"></div>
+<button id="next">다음 문제 →</button>
+</main>
+<script>
+const quiz=[
+["겉과 속이 다르다는 뜻은?",["표리부동","상부상조","유유상종","동고동락"],0,"표리부동: 겉으로 드러나는 태도와 속마음이 다르다는 뜻."],
+["작은 이익을 탐하다 큰 손해를 본다는 뜻은?",["전화위복","소탐대실","과유불급","다다익선"],1,"소탐대실: 작은 것을 탐하다가 큰 것을 잃는다는 뜻."],
+["서로 돕고 협력한다는 뜻은?",["각자도생","유유상종","상부상조","용두사미"],2,"상부상조: 서로 돕고 의지한다는 뜻."],
+["시작은 좋지만 끝이 좋지 않다는 뜻은?",["용두사미","금상첨화","전화위복","역지사지"],0,"용두사미: 시작은 거창하지만 끝은 보잘것없다는 뜻."],
+["다른 사람의 경험에서 교훈을 얻는다는 뜻은?",["타산지석","일석이조","백문불여일견","새옹지마"],0,"타산지석: 다른 사람의 경험에서도 교훈을 얻는다는 뜻."],
+["좋은 일에 좋은 일이 더해진다는 뜻은?",["설상가상","금상첨화","전화위복","동문서답"],1,"금상첨화: 좋은 일에 좋은 일이 더해진다는 뜻."],
+["지나친 것은 모자란 것만 못하다는 뜻은?",["과유불급","다다익선","대기만성","일취월장"],0,"과유불급: 지나친 것은 부족한 것과 같다는 뜻."],
+["같은 어려움을 겪는 사람끼리 이해한다는 뜻은?",["이심전심","동병상련","역지사지","일심동체"],1,"동병상련: 같은 처지의 사람끼리 서로 이해한다는 뜻."],
+["상대방의 입장에서 생각한다는 뜻은?",["역지사지","표리부동","유비무환","자업자득"],0,"역지사지: 입장을 바꾸어 상대방의 처지에서 생각한다는 뜻."],
+["미리 준비하면 걱정할 일이 없다는 뜻은?",["새옹지마","유비무환","작심삼일","일석이조"],1,"유비무환: 준비가 되어 있으면 걱정할 일이 없다는 뜻."]
+];
+let n=0,score=0,answered=false;
+const q=document.getElementById("question"),a=document.getElementById("answers"),f=document.getElementById("feedback"),next=document.getElementById("next");
+function show(){
+answered=false;document.getElementById("progress").textContent=`문제 ${n+1} / ${quiz.length}`;
+q.textContent=quiz[n][0];a.innerHTML="";f.innerHTML="";next.style.display="none";
+quiz[n][1].forEach((v,i)=>{let b=document.createElement("button");b.textContent="ABCD"[i]+". "+v;b.onclick=()=>answer(i);a.appendChild(b)});
+}
+function answer(i){
+if(answered)return;answered=true;
+let item=quiz[n],buttons=a.querySelectorAll("button");
+buttons.forEach(b=>b.disabled=true);
+if(i===item[2]){score++;buttons[i].classList.add("correct");f.innerHTML="🎉 정답입니다!<br>"+item[3]}
+else{buttons[i].classList.add("wrong");buttons[item[2]].classList.add("correct");f.innerHTML="정답: "+item[1][item[2]]+"<br>"+item[3]}
+next.style.display="block";
+}
+next.onclick=()=>{n++;if(n<quiz.length)show();else{q.textContent="퀴즈 완료! 🎉";a.innerHTML="";f.innerHTML=`총 ${score} / ${quiz.length} 문제 정답! (${score*10}점)`;next.textContent="다시 풀기";next.onclick=()=>{n=0;score=0;next.onclick=()=>{n++;if(n<quiz.length)show()};show()}}};
+show();
+</script>
+</body>
+</html>
+EOF
+
+git init
+git add quiz.html
+git commit -m "Add saja quiz web app"
+git branch -M main
+git remote add origin https://github.com/habella2310-glitch/-.git
+git push -u origin main
